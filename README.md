@@ -169,3 +169,227 @@ By using long, unique, and unpredictable passwords, combined with password manag
 **Challenge:** Key Under the Mat
 
 **Status:** Completed
+
+
+# Day 3 — Gone Phishing
+
+![Platform](https://img.shields.io/badge/Platform-TryHackMe-red)
+![Category](https://img.shields.io/badge/Category-Social%20Engineering-blue)
+![Day](https://img.shields.io/badge/Day-03-green)
+
+## Challenge Overview
+
+This challenge explores phishing, one of the most common social engineering techniques used by attackers to deceive people into revealing sensitive information or performing malicious actions.
+
+Throughout this challenge, we learn why phishing is effective, how attackers exploit human psychology, how to identify suspicious emails, and how to protect ourselves against phishing attempts.
+
+## Learning Objectives
+
+- Understand phishing and social engineering.
+- Identify psychological manipulation techniques.
+- Recognize common phishing email red flags.
+- Understand deceptive domains and masked links.
+- Learn how to verify suspicious requests safely.
+- Develop practical phishing detection skills.
+
+---
+
+## Task 2 — Why Phishing Works
+
+Phishing does not necessarily exploit technical vulnerabilities. Instead, it exploits human behavior, emotions, trust, and decision-making.
+
+Attackers commonly rely on three persuasion techniques:
+
+- **Authority:** Impersonating a trusted organization or person.
+- **Reward:** Offering an attractive opportunity or benefit.
+- **Urgency:** Creating time pressure to prevent careful thinking.
+
+### Question 1
+
+**Phishing tricks a person into acting rather than breaking into software. What is the general category of attack this makes it?**
+
+**Answer:** Social engineering
+
+Social engineering is the manipulation of people into performing actions or revealing confidential information that benefits an attacker.
+
+<img width="1802" height="149" alt="Social engineering" src="https://github.com/user-attachments/assets/43edcd37-5f26-4c2f-b0d0-d1338fd4ca51" />
+
+### Question 2
+
+**The Wareville email pushes readers to act before the offer disappears. Which persuasion lever does that time pressure create?**
+
+**Answer:** Urgency
+
+Attackers create a false sense of urgency to encourage victims to act immediately without verifying the legitimacy of the request.
+
+<img width="1802" height="149" alt="Urgency" src="https://github.com/user-attachments/assets/d76f7d80-6bb0-4954-ae34-5de85621ebea" />
+
+### Question 3
+
+**The Google and Facebook fraud reached the staff who paid the invoices, never the security teams. Phishing therefore targets ______ rather than machines?**
+
+**Answer:** People
+
+Phishing primarily targets human behavior rather than technical vulnerabilities. Even organizations with advanced security systems can become victims of social engineering.
+
+<img width="1802" height="149" alt="Human targets" src="https://github.com/user-attachments/assets/bc642d89-2c8a-4c49-9e39-f2e21791865b" />
+
+---
+
+## Task 3 — Identifying Phishing Emails
+
+In the previous task, we learned that phishing relies on authority, attractive offers, and urgency.
+
+These manipulation techniques often leave identifiable warning signs, commonly known as **red flags**.
+
+Recognizing these indicators can help us identify suspicious emails before becoming victims.
+
+### The Five Phishing Red Flags
+
+#### 1. Real Sender vs. Display Name
+
+The display name of an email is simply a label chosen by the sender. It does not guarantee the sender's identity.
+
+For example, an attacker may use the display name `TBFC HR` while sending the email from an unrelated address.
+
+Always inspect the sender's actual email address instead of trusting the display name alone.
+
+#### 2. Lookalike Domains
+
+Attackers may register domains that closely resemble legitimate domains to deceive recipients.
+
+| Domain | Description |
+|---|---|
+| `wareville.thm` | Legitimate domain |
+| `wareviIle.thm` | Character substitution |
+| `wareville-hr.thm` | Additional word |
+| `warevile.thm` | Missing character |
+
+These deceptive domains are designed to appear legitimate at first glance.
+
+This technique is commonly associated with typosquatting and domain impersonation.
+
+#### 3. Masked Links
+
+The visible text of a hyperlink does not necessarily represent its actual destination.
+
+For example, a button labeled `Confirm my holiday` could redirect the victim to a malicious website.
+
+Always preview the destination of a link before clicking it.
+
+#### 4. Urgency and Pressure
+
+Phishing emails frequently contain messages such as:
+
+- "Act immediately!"
+- "Your account will be suspended."
+- "Confirm your information before midnight."
+- "Claim your reward before it expires."
+
+These messages are designed to create pressure and prevent the recipient from carefully evaluating the request.
+
+#### 5. Generic Greetings
+
+Generic greetings such as `Dear Customer` or `Dear Employee` may indicate that the same message has been distributed to a large number of potential victims.
+
+Although generic greetings alone do not prove that an email is malicious, they can be an additional warning sign.
+
+---
+
+### Question 1
+
+**On a desktop, what action lets you preview a link's true destination without clicking it?**
+
+**Answer:** Hovering
+
+Hovering the mouse cursor over a hyperlink generally allows the user to preview its actual destination without opening it.
+
+<img width="1802" height="149" alt="Hovering over a link" src="https://github.com/user-attachments/assets/05c95b29-325d-4755-abd9-c5c246ec0294" />
+
+### Question 2
+
+**An email's display name reads TBFC HR, but the real address ends in `@wareviIle.thm` with a capital I (I) where the lowercase l (l) should be used instead. What kind of deceptive domain is this?**
+
+**Answer:** Lookalike domain
+
+A lookalike domain imitates a legitimate domain by using visually similar characters, additional words, or minor spelling modifications.
+
+<img width="1802" height="167" alt="Lookalike domain" src="https://github.com/user-attachments/assets/92015043-3ea7-461f-9a4a-fb0c3e58cebe" />
+
+### Question 3
+
+**You get an unexpected, urgent request that claims to be from your employer. Before acting, you should confirm it through a separate, known-good route. What is this route called?**
+
+**Answer:** Out-of-band verification
+
+Out-of-band verification involves confirming a suspicious request through an independent and trusted communication channel.
+
+For example, instead of replying to a suspicious email, an employee can contact their employer using a previously verified phone number or an official internal communication platform.
+
+<img width="1802" height="167" alt="Out-of-band verification" src="https://github.com/user-attachments/assets/f55f5970-3779-4284-926e-72435b403d50" />
+
+---
+
+## Task 5 — Practical Challenge
+
+> [!WARNING]
+> This section contains the challenge flag.
+
+The practical challenge focuses on applying phishing detection knowledge to identify suspicious messages and recognize social engineering attempts.
+
+### Flag
+
+```text
+THM{wareville_mcskidy_last_line_of_defense}
+```
+
+---
+
+## Security Recommendations
+
+| Phishing Technique | Recommended Protection |
+|---|---|
+| Sender impersonation | Inspect the actual sender address |
+| Lookalike domains | Carefully verify domain names |
+| Masked links | Hover over links before clicking |
+| Urgency and pressure | Evaluate requests before acting |
+| Malicious attachments | Avoid opening unexpected attachments |
+| Credential theft | Use multi-factor authentication |
+| Fraudulent requests | Perform out-of-band verification |
+| Social engineering | Provide cybersecurity awareness training |
+
+---
+
+## Key Takeaways
+
+- Phishing targets human behavior rather than machines.
+- A trusted display name does not guarantee a legitimate sender.
+- Attackers exploit authority, urgency, trust, and rewards.
+- Small differences in domain names can indicate impersonation.
+- Suspicious requests should be verified through an independent communication channel.
+- Phishing awareness is an essential component of cybersecurity.
+- Technical security controls alone cannot eliminate social engineering risks.
+
+---
+
+## Conclusion
+
+This challenge demonstrates that cybersecurity is not exclusively a technical problem. Human behavior plays a significant role in the success of cyberattacks.
+
+Even organizations with advanced security infrastructure can become victims of phishing if their employees are manipulated into making unsafe decisions.
+
+By recognizing phishing indicators, verifying suspicious requests, and developing strong security awareness, individuals can become an effective line of defense against social engineering attacks.
+
+---
+
+**Platform:** TryHackMe
+
+**Event:** Advent of Cyber 2026
+
+**Day:** 03
+
+**Challenge:** Gone Phishing
+
+**Category:** Phishing and Social Engineering
+
+**Status:** Completed
