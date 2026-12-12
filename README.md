@@ -1,6 +1,9 @@
 # AdventOfCyber_2026
 this repository is for the advent of cyber guide solution
+
 Day:2
+
+
 Challenge :Key Under the Mat
 This challenge is about the usage of weak passwords and how they can the attackers use this opportunity to get in to the victim system,and how to manage and proctect passwords and finaly a small pratical challenge:
 
