@@ -393,3 +393,77 @@ By recognizing phishing indicators, verifying suspicious requests, and developin
 **Category:** Phishing and Social Engineering
 
 **Status:** Completed
+
+
+# Day 4 — /home Alone
+
+![Platform](https://img.shields.io/badge/Platform-TryHackMe-red)
+![Category](https://img.shields.io/badge/Category-Linux-blue)
+![Day](https://img.shields.io/badge/Day-04-green)
+
+## Challenge Overview
+
+This challenge focuses on Linux filesystem navigation and the use of basic Linux commands to locate and inspect files within an Apache web server directory.
+
+## Solution
+
+### Step 1 — Navigate to the Apache Directory
+
+To find the flag, navigate to the `/var/www/` directory, which is commonly used to store web server files.
+
+```bash
+cd /var/www/
+ls -la
+```
+
+### Step 2 — Locate the ecto1 Directory
+
+Look for the directory named `ecto1` and navigate into it.
+
+```bash
+cd ecto1
+ls -la
+```
+
+### Step 3 — Read the Shell Script
+
+Inside the directory, locate the shell script named `call-ecto1.sh`.
+
+Use the `cat` command to display its contents.
+
+```bash
+cat call-ecto1.sh
+```
+
+## Flag
+
+```text
+call-ecto1.sh
+```
+
+## Commands Used
+
+| Command | Description |
+|---|---|
+| `cd` | Navigate between directories |
+| `ls -la` | List files and directories, including hidden files |
+| `cat` | Display the contents of a file |
+
+## Key Takeaways
+
+- Understand the Linux filesystem structure.
+- Navigate directories using the command line.
+- Locate and inspect shell scripts.
+- Understand the purpose of the `/var/www/` directory.
+
+---
+
+**Platform:** TryHackMe
+
+**Event:** Advent of Cyber 2026
+
+**Day:** 04
+
+**Challenge:** /home Alone
+
+**Status:** Completed
