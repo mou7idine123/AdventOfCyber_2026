@@ -467,3 +467,234 @@ call-ecto1.sh
 **Challenge:** /home Alone
 
 **Status:** Completed
+
+
+# Day 5 — Open House
+
+![Platform](https://img.shields.io/badge/Platform-TryHackMe-red)
+![Category](https://img.shields.io/badge/Category-OSINT-blue)
+![Day](https://img.shields.io/badge/Day-05-green)
+
+## Challenge Overview
+
+This challenge introduces Open Source Intelligence (OSINT), an information-gathering technique that relies on publicly available sources.
+
+McSkidy discovers that the phishing emails received by the residents of Wareville were highly personalized. Each email contained specific information about its recipient, making the messages appear legitimate and trustworthy.
+
+However, the attackers did not need to compromise any systems to obtain this information. Instead, they collected publicly available information from websites, documents, and online profiles.
+
+The objective of this challenge is to understand how attackers gather publicly available information and how seemingly harmless details can become a security risk.
+
+## Learning Objectives
+
+- Understand OSINT and why attackers use it during reconnaissance.
+- Discover publicly accessible website directories.
+- Understand the purpose of the `robots.txt` file.
+- Extract hidden information from file metadata.
+- Investigate usernames and correlate publicly available information.
+- Understand the security risks of exposing sensitive information online.
+
+---
+
+## Task 2 — Open Source Intelligence (OSINT)
+
+### What is OSINT?
+
+OSINT stands for **Open Source Intelligence**. It refers to the collection and analysis of information from publicly available sources.
+
+Common sources of OSINT include:
+
+- Public websites.
+- Social media profiles.
+- Publicly available documents.
+- Search engines.
+- File metadata.
+- Company staff directories.
+- Public records.
+
+OSINT does not necessarily require exploiting vulnerabilities or compromising systems. This makes it particularly useful during the reconnaissance phase of a cyberattack.
+
+---
+
+### Question 1
+
+**What is the name of the file that tells search engines which pages to skip?**
+
+**Answer:** `robots.txt`
+
+The `robots.txt` file provides instructions to web crawlers regarding which website resources they should or should not crawl.
+
+It is typically located at the root of a website:
+
+```text
+http://target.thm/robots.txt
+```
+
+However, `robots.txt` is not an access control mechanism. Disallowed directories may still be publicly accessible and can unintentionally reveal interesting locations to an investigator.
+
+<img width="1712" height="169" alt="robots.txt answer" src="https://github.com/user-attachments/assets/647ab83c-4144-4f66-b65b-37f6ca805369" />
+
+---
+
+### Question 2
+
+**Which username is stored in the report's metadata?**
+
+#### Step 1 — Discover the Archive Directory
+
+First, navigate to the `/archive` directory of the target website.
+
+Inside this directory, we discover a report named `report2025`.
+
+<img width="1851" height="460" alt="Archive directory and report discovery" src="https://github.com/user-attachments/assets/6a3356c3-271b-4390-ad14-51215e3e2d98" />
+
+#### Step 2 — Metadata Analysis
+
+After obtaining the report, we can inspect its metadata using ExifTool.
+
+ExifTool is a command-line utility used to read, write, and analyze metadata stored inside various file formats.
+
+The general command is:
+
+```bash
+exiftool <filename>
+```
+
+File metadata can contain valuable information, including:
+
+- Author name.
+- Creation date.
+- Modification date.
+- Software used to create the document.
+- Usernames.
+- Geographic coordinates, depending on the file type.
+
+<img width="1855" height="680" alt="Metadata analysis using ExifTool" src="https://github.com/user-attachments/assets/68ac4088-5f98-4ace-9111-402c3514dd79" />
+
+#### Step 3 — Identify the Author
+
+By examining the extracted metadata, we discover that the author field contains the following username:
+
+```text
+jfrostwood
+```
+
+This information provides a new lead for our OSINT investigation.
+
+**Answer:** `jfrostwood`
+
+<img width="1659" height="135" alt="Username discovered in metadata" src="https://github.com/user-attachments/assets/6a9e873c-3ca5-433d-a780-b12ea0a74d01" />
+
+---
+
+### Question 3
+
+**Which member of Gazette staff does that username belong to?**
+
+#### Username Correlation
+
+Using the username discovered in the report's metadata, we investigate publicly available information about Gazette staff members.
+
+By correlating the username with the available staff information, we identify the person associated with it.
+
+```text
+Username: jfrostwood
+Name: Jamie Frostwood
+```
+
+**Answer:** Jamie Frostwood
+
+<img width="1912" height="767" alt="Identification of Jamie Frostwood" src="https://github.com/user-attachments/assets/1d4d6aa9-57af-4c05-9f82-5cae7ad82395" />
+
+This demonstrates how a seemingly insignificant piece of metadata can be combined with publicly available information to identify an individual within a controlled OSINT investigation.
+
+---
+
+## Investigation Methodology
+
+The following workflow summarizes the investigation:
+
+```text
+Website Reconnaissance
+          |
+          v
+    robots.txt
+          |
+          v
+   Archive Directory
+          |
+          v
+    Report Discovery
+          |
+          v
+   Metadata Extraction
+          |
+          v
+  Username: jfrostwood
+          |
+          v
+  Information Correlation
+          |
+          v
+    Jamie Frostwood
+```
+
+---
+
+## Tools Used
+
+| Tool | Purpose |
+|---|---|
+| Web Browser | Website reconnaissance and information gathering |
+| robots.txt | Discovering crawler-restricted website locations |
+| ExifTool | Extracting and analyzing file metadata |
+| Public Staff Directory | Correlating usernames with publicly available identities |
+
+---
+
+## Security Risks and Countermeasures
+
+| Security Risk | Recommended Protection |
+|---|---|
+| Exposed website directories | Implement proper access controls |
+| Sensitive paths in robots.txt | Do not rely on robots.txt to protect confidential resources |
+| Sensitive document metadata | Remove unnecessary metadata before publishing files |
+| Publicly exposed employee information | Limit unnecessary information disclosure |
+| Excessive personal information online | Review privacy settings and public profiles |
+| Personalized phishing attacks | Provide security awareness training and verify suspicious requests |
+
+---
+
+## Key Takeaways
+
+- OSINT is an important part of the reconnaissance phase.
+- Publicly available information can reveal valuable details without exploiting a technical vulnerability.
+- The robots.txt file does not provide access control or security.
+- File metadata may expose usernames and other sensitive information.
+- ExifTool is a useful utility for metadata analysis.
+- Combining multiple sources of information can reveal details that are not obvious when examining each source individually.
+- Attackers can use OSINT to create highly convincing spear-phishing emails.
+
+---
+
+## Conclusion
+
+This challenge demonstrates how publicly available information can become a significant security risk when collected and correlated.
+
+By inspecting a website, discovering an archived document, analyzing its metadata, and investigating the extracted username, we successfully identified a Gazette staff member within the challenge environment.
+
+The main lesson is that information security is not limited to protecting systems against technical vulnerabilities. Organizations must also carefully manage the information they expose publicly to reduce the effectiveness of reconnaissance and targeted social engineering attacks.
+
+---
+
+**Platform:** TryHackMe
+
+**Event:** Advent of Cyber 2026
+
+**Day:** 05
+
+**Challenge:** Open House
+
+**Category:** OSINT — Open Source Intelligence
+
+**Techniques:** Website Reconnaissance, Metadata Analysis, Username Correlation
