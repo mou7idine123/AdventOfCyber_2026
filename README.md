@@ -2265,3 +2265,336 @@ Proper authorization, secure application design, and the principle of least priv
 **Techniques:** URL Parameter Analysis, Authorization Testing, Horizontal Privilege Escalation
 
 **Status:** Completed
+
+
+# Day 10 — Let Myself In
+
+![Platform](https://img.shields.io/badge/Platform-TryHackMe-red)
+![Category](https://img.shields.io/badge/Category-Web%20Application%20Security-blue)
+![Vulnerability](https://img.shields.io/badge/Vulnerability-SQL%20Injection-orange)
+![Day](https://img.shields.io/badge/Day-10-green)
+
+## Challenge Overview
+
+This challenge introduces SQL Injection (SQLi), one of the most dangerous web application vulnerabilities, and demonstrates how improper handling of user input can lead to authentication bypass.
+
+McSkidy discovers that the GET Bandits have compromised the Bank of Wareville's administration portal by bypassing its authentication mechanism without providing valid credentials.
+
+Our objective is to understand how SQL injection works, reproduce the authentication bypass within the authorized TryHackMe environment, retrieve the flag, and learn how developers can prevent this vulnerability using parameterised queries.
+
+## Learning Objectives
+
+- Understand authentication bypass.
+- Understand why login pages are common attack targets.
+- Learn the fundamentals of SQL injection.
+- Understand how malicious input can modify SQL query logic.
+- Demonstrate an authentication bypass using SQL injection.
+- Understand the role of SQL comments.
+- Learn how parameterised queries prevent SQL injection.
+
+---
+
+## Task 2 — Understanding SQL Injection
+
+### What is SQL?
+
+SQL stands for **Structured Query Language**.
+
+It is a language used to communicate with relational databases and perform operations such as:
+
+- Retrieving information.
+- Inserting records.
+- Updating existing records.
+- Deleting records.
+- Managing database structures.
+
+Web applications commonly use databases to store information such as usernames, password hashes, customer records, and account balances.
+
+### How Does Authentication Work?
+
+When a user attempts to log into a web application, the application communicates with its database to verify the submitted credentials.
+
+A simplified and insecure example of an authentication query is:
+
+```sql
+SELECT * FROM users
+WHERE username = 'mcskidy'
+AND password = 'letmein';
+```
+
+The database checks whether a record matches both the username and password.
+
+If a matching record is returned, the application may grant access to the requested account.
+
+In secure applications, passwords should be stored as cryptographic password hashes rather than plaintext.
+
+---
+
+### What is SQL Injection?
+
+SQL Injection (SQLi) is a vulnerability that occurs when an application incorporates untrusted user input into an SQL query in a way that allows the input to modify the query's structure or logic.
+
+Instead of treating user input strictly as data, the application unintentionally allows it to become part of the executable SQL statement.
+
+This vulnerability can potentially allow attackers to:
+
+- Bypass authentication mechanisms.
+- Access confidential database records.
+- Modify or delete information.
+- Retrieve sensitive application data.
+- Compromise administrative accounts.
+
+The actual impact depends on the vulnerable application, database configuration, and database account permissions.
+
+---
+
+## Practical Challenge — Authentication Bypass
+
+### Step 1 — Identify the Vulnerable Login Page
+
+The target application is the Bank of Wareville Admin Portal.
+
+The login page requires a username and password before granting access to the administration dashboard.
+
+However, the application constructs its authentication query insecurely, allowing user input to interfere with SQL query logic.
+
+### Step 2 — Understand the SQL Injection Payload
+
+The payload introduced in this challenge is:
+
+```sql
+' OR 1=1 --
+```
+
+### Payload Analysis
+
+| Component | Purpose |
+|---|---|
+| `'` | Closes the original string |
+| `OR` | Introduces an alternative logical condition |
+| `1=1` | Creates a condition that is always true |
+| `--` | Begins an SQL comment, subject to database syntax rules |
+
+The payload changes the intended authentication logic of the vulnerable SQL query.
+
+### Original Query
+
+```sql
+SELECT * FROM users
+WHERE username = 'mcskidy'
+AND password = 'letmein';
+```
+
+### Modified Query
+
+```sql
+SELECT * FROM users
+WHERE username = '' OR 1=1 --
+```
+
+Since `1=1` always evaluates to true, the modified condition can cause the database to return records without requiring matching credentials.
+
+The SQL comment prevents the remaining portion of the original query from being evaluated.
+
+If the vulnerable application grants access based solely on whether the query returns a record, authentication may be bypassed.
+
+### Step 3 — Retrieve the Flag
+
+After successfully bypassing the vulnerable authentication mechanism within the challenge environment, we gain access to the administration dashboard and retrieve the flag.
+
+---
+
+## Challenge Questions
+
+### Question 1
+
+**What type of vulnerability allows an attacker to manipulate SQL queries through user input?**
+
+**Answer:** `SQL Injection`
+
+SQL injection occurs when untrusted input is allowed to interfere with the structure or logic of an SQL query.
+
+---
+
+### Question 2
+
+**What is the flag displayed on the admin dashboard after successfully bypassing the login?**
+
+> [!WARNING]
+> This section contains the challenge flag.
+
+**Flag:**
+
+```text
+THM{SN34K3D_P45T_TH3_FR0NT_D00R}
+```
+
+---
+
+### Question 3
+
+**What type of SQL query defence treats user input as data rather than executable code?**
+
+**Answer:** `Parameterised Queries`
+
+Parameterised queries separate SQL instructions from user-supplied values.
+
+This ensures that input provided by the user is interpreted as data rather than executable SQL code.
+
+---
+
+### Question 4
+
+**In SQL, what is the name for the `--` sequence that tells the database to ignore the rest of a line?**
+
+**Answer:** `comment`
+
+SQL comments allow developers to include explanatory text within SQL statements without having that text executed by the database.
+
+Example:
+
+```sql
+SELECT * FROM users; -- Retrieve user records
+```
+
+---
+
+## Preventing SQL Injection
+
+### Parameterised Queries
+
+The primary defence against SQL injection is the use of parameterised queries, commonly implemented through prepared statements.
+
+Instead of constructing SQL statements by concatenating user input, developers define the SQL structure separately and bind user-supplied values to placeholders.
+
+### Vulnerable Code Example
+
+The following Python example demonstrates an insecure approach:
+
+```python
+query = "SELECT * FROM users WHERE username = '" + username + "'"
+cursor.execute(query)
+```
+
+The user-controlled variable is directly incorporated into the SQL statement.
+
+This creates a potential SQL injection vulnerability.
+
+### Secure Code Example
+
+Using a parameterised query with Python and SQLite:
+
+```python
+query = "SELECT * FROM users WHERE username = ?"
+cursor.execute(query, (username,))
+```
+
+In this example, the SQL query structure remains separate from the user-supplied value.
+
+Even if the username contains SQL syntax, the database treats it as data rather than executable instructions.
+
+For a complete authentication system, the application should also retrieve the stored password hash and verify the submitted password using a secure password-hashing library.
+
+### Vulnerable Queries vs. Parameterised Queries
+
+| Characteristic | Vulnerable Query | Parameterised Query |
+|---|---|---|
+| Query construction | String concatenation | SQL with bound parameters |
+| User input | Can become executable SQL | Treated as data |
+| SQL injection risk | High | Mitigated for parameterised values |
+| Query structure | Can be manipulated | Remains unchanged |
+| Recommended practice | No | Yes |
+
+---
+
+## Vulnerability Analysis
+
+| Property | Description |
+|---|---|
+| Vulnerability | SQL Injection |
+| Abbreviation | SQLi |
+| CWE | CWE-89 |
+| Vulnerability Category | Injection |
+| Affected Functionality | Login and authentication |
+| Root Cause | Insecure construction of SQL queries |
+| Primary Impact | Authentication bypass |
+| Authentication Required | No, for the demonstrated login bypass |
+| Primary Defence | Parameterised queries |
+
+---
+
+## Potential Impact
+
+Depending on the application and database permissions, SQL injection vulnerabilities can potentially result in:
+
+- Authentication bypass.
+- Unauthorized administrative access.
+- Exposure of confidential information.
+- Disclosure of customer records.
+- Unauthorized database modifications.
+- Data loss.
+- Financial and reputational damage.
+
+For applications such as banking systems, these vulnerabilities can have particularly serious consequences because of the sensitivity of the information they process.
+
+---
+
+## Security Recommendations
+
+| Security Weakness | Recommended Countermeasure |
+|---|---|
+| Dynamic SQL string concatenation | Use parameterised queries |
+| Improper input handling | Implement server-side input validation |
+| Plaintext password storage | Use Argon2id, bcrypt, or another suitable password-hashing algorithm |
+| Excessive database permissions | Apply the principle of least privilege |
+| Detailed database errors | Implement secure error handling |
+| Suspicious authentication attempts | Monitor application and authentication logs |
+| Undetected vulnerabilities | Perform regular application security testing |
+| Insecure development practices | Implement secure coding standards and code reviews |
+
+Input validation and web application firewalls can provide additional protection, but they should never replace parameterised queries.
+
+---
+
+## Key Takeaways
+
+- SQL stands for Structured Query Language.
+- SQL injection occurs when user input can modify the structure or logic of an SQL query.
+- Authentication bypass can result from insecure database queries.
+- SQL comments can cause parts of a query to be ignored.
+- Login pages are important targets during web application security assessments.
+- Parameterised queries separate executable SQL instructions from user-supplied data.
+- Input validation alone is not a sufficient defence against SQL injection.
+- Passwords should never be stored in plaintext.
+- Database accounts should operate with the minimum necessary privileges.
+- Secure coding practices are essential to preventing injection vulnerabilities.
+
+---
+
+## Conclusion
+
+This challenge demonstrates how insecure handling of user input can compromise an application's authentication mechanism.
+
+By understanding SQL query structure and examining the logic behind a basic SQL injection payload, we learned how an attacker can bypass a vulnerable login page without providing valid credentials.
+
+The most important lesson is that applications must never blindly trust user input.
+
+Parameterised queries, secure password storage, proper input validation, and the principle of least privilege are fundamental security practices that developers should implement throughout the software development lifecycle.
+
+---
+
+**Platform:** TryHackMe
+
+**Event:** Advent of Cyber 2026
+
+**Day:** 10
+
+**Challenge:** Let Myself In
+
+**Category:** Web Application Security
+
+**Vulnerability:** SQL Injection (SQLi)
+
+**Techniques:** SQL Query Analysis, Authentication Bypass, Secure Query Construction
+
+**Status:** Completed
