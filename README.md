@@ -1421,3 +1421,423 @@ These concepts provide an essential foundation for more advanced cybersecurity t
 
 **Status:** Completed
 
+
+# Day 8 — Behind Every Door
+
+![Platform](https://img.shields.io/badge/Platform-TryHackMe-red)
+![Category](https://img.shields.io/badge/Category-Web%20Security-blue)
+![Difficulty](https://img.shields.io/badge/Difficulty-Beginner-brightgreen)
+![Day](https://img.shields.io/badge/Day-08-green)
+
+## Challenge Overview
+
+This challenge introduces directory brute-forcing, web content discovery, and the security risks associated with publicly exposed configuration files.
+
+McSkidy discovers that the GET Bandits have been targeting websites by searching for hidden pages, directories, and resources that developers have failed to secure properly.
+
+Their next potential target is The Wareville Gazette, the town's local newspaper website.
+
+Our objective is to investigate the website, discover hidden resources using Gobuster, identify exposed credentials, and gain access to the administration panel within the authorized challenge environment.
+
+## Learning Objectives
+
+- Understand hidden web pages and directories.
+- Understand directory brute-forcing.
+- Differentiate dictionary attacks from pure brute-force attacks.
+- Perform web content discovery using Gobuster.
+- Identify publicly exposed configuration files.
+- Understand the risks of exposed credentials.
+- Understand why hiding resources is not an effective security mechanism.
+
+---
+
+## Task 2 — Understanding Directory Brute-Forcing
+
+### Hidden Web Resources
+
+A hidden web page is a page that is not directly accessible through visible navigation menus or hyperlinks but may still be accessible by requesting its URL.
+
+Common examples include:
+
+- Administration panels.
+- Backup directories.
+- Development environments.
+- Configuration files.
+- Archived documents.
+- Testing pages.
+- Login portals.
+
+If these resources are not protected by proper access controls, an attacker may discover and access them.
+
+This demonstrates the weakness of relying solely on **security through obscurity**.
+
+### Dictionary Attack vs. Pure Brute-Force
+
+There are two common approaches to guessing unknown values.
+
+#### Dictionary Attack
+
+A dictionary attack uses a predefined list of likely values, known as a wordlist.
+
+For web content discovery, a wordlist might contain common directory names:
+
+```text
+admin
+login
+backup
+config
+archive
+dashboard
+uploads
+```
+
+The tool sends requests using these names and analyzes the server's responses to determine whether the resources exist.
+
+Dictionary attacks are generally faster because they prioritize realistic and commonly used values.
+
+#### Pure Brute-Force Attack
+
+Pure brute-force systematically attempts every possible combination within a defined search space.
+
+For example, guessing a four-digit PIN:
+
+```text
+0000
+0001
+0002
+0003
+...
+9999
+```
+
+This approach is more exhaustive but can require significantly more time and computational resources.
+
+### Comparison
+
+| Characteristic | Dictionary Attack | Pure Brute-Force |
+|---|---|---|
+| Method | Predefined wordlist | Every possible combination |
+| Speed | Generally faster | Generally slower |
+| Resource consumption | Lower | Higher |
+| Coverage | Limited to wordlist entries | Entire defined search space |
+| Web content discovery | Commonly used | Less practical |
+
+---
+
+### Question 1
+
+**What do we call it when a tool automatically tries thousands of possible folder or file names on a website to find ones the developer didn't link publicly?**
+
+**Answer:** `directory brute-forcing`
+
+Directory brute-forcing is a web reconnaissance technique used to discover files and directories that are not publicly linked within a website.
+
+---
+
+## Task 3 — Web Content Discovery with Gobuster
+
+### What is Gobuster?
+
+Gobuster is an open-source security tool written in Go that automates the discovery of web resources using wordlists.
+
+It supports several enumeration techniques, including:
+
+- Directory and file enumeration.
+- DNS subdomain enumeration.
+- Virtual host discovery.
+
+In this challenge, we use its directory enumeration mode to identify hidden resources on The Wareville Gazette website.
+
+---
+
+### Step 1 — Scan the Target Website
+
+We begin by running Gobuster against the target website within the TryHackMe laboratory environment.
+
+Gobuster sends HTTP requests based on entries from a wordlist and analyzes the responses returned by the web server.
+
+<img width="1911" height="919" alt="Directory enumeration using Gobuster" src="https://github.com/user-attachments/assets/b2ee9a65-a2ab-4cf9-b0ed-bac84b1ad8be" />
+
+### Understanding HTTP Status Codes
+
+During web content discovery, HTTP status codes provide useful information about the requested resources.
+
+| Status Code | Meaning |
+|---|---|
+| 200 | Resource successfully accessed |
+| 301 | Permanent redirect |
+| 302 | Temporary redirect |
+| 401 | Authentication required |
+| 403 | Access forbidden |
+| 404 | Resource not found |
+
+These responses help determine which paths may deserve further investigation. However, status codes alone do not always prove that a resource exists.
+
+---
+
+### Step 2 — Discover the Hidden Administration Panel
+
+After running Gobuster, we discover an interesting directory:
+
+```text
+/admin
+```
+
+<img width="1323" height="623" alt="Hidden admin directory discovered by Gobuster" src="https://github.com/user-attachments/assets/1342b44e-a30a-43f1-9387-3de05825ee67" />
+
+We navigate to the discovered path and identify an administration login page.
+
+<img width="1853" height="924" alt="Gazette administration login page" src="https://github.com/user-attachments/assets/bac2afe2-12ca-476f-a042-d78a4cc20451" />
+
+Although we have successfully discovered the administration panel, authentication is still required.
+
+At this stage, we continue investigating the website for potentially exposed sensitive information.
+
+---
+
+### Step 3 — Search for Configuration Files
+
+Configuration files are valuable resources during a web security assessment because they may contain sensitive information about an application.
+
+Examples of potentially sensitive configuration files include:
+
+```text
+.env
+config.env
+config.php
+settings.json
+```
+
+Environment and configuration files may contain:
+
+- Database credentials.
+- Application secrets.
+- Administrative credentials.
+- API keys.
+- Internal service addresses.
+- Application configuration settings.
+
+These files should never be publicly accessible when they contain sensitive information.
+
+We continue the enumeration process to search for exposed environment files.
+
+<img width="1853" height="924" alt="Searching for exposed environment files" src="https://github.com/user-attachments/assets/8478b4eb-4bf0-4e55-961b-0a2c5a02b463" />
+
+During the investigation, we discover an exposed configuration file named:
+
+```text
+config.env
+```
+
+<img width="1853" height="924" alt="Exposed config.env file discovered" src="https://github.com/user-attachments/assets/f0ca6c0d-054c-4267-aa72-ec5c29cd08c7" />
+
+---
+
+### Step 4 — Analyze the Exposed Configuration File
+
+After accessing the configuration file, we examine its contents and discover credentials associated with the administration panel.
+
+The disclosed administrative password is:
+
+```text
+Gazette2026!
+```
+
+This represents a sensitive information disclosure vulnerability caused by improper protection of configuration files.
+
+Even a strong password becomes ineffective if it is publicly exposed.
+
+---
+
+### Step 5 — Access the Administration Dashboard
+
+Using the credentials obtained from the exposed configuration file, we return to the administration login page.
+
+After successfully authenticating within the challenge environment, we gain access to the administration dashboard and retrieve the flag.
+
+<img width="1853" height="924" alt="Successful authentication and administration dashboard" src="https://github.com/user-attachments/assets/790bc0cf-4ffe-4c71-b272-3b70ed7d5680" />
+
+---
+
+## Challenge Questions
+
+### Question 1
+
+**What is the path of the hidden admin panel that Gobuster discovered?**
+
+**Answer:**
+
+```text
+/admin
+```
+
+### Question 2
+
+**What is the admin password disclosed in the config.env file?**
+
+**Answer:**
+
+```text
+Gazette2026!
+```
+
+### Question 3
+
+**What is the flag value after logging in to the admin panel's dashboard?**
+
+> [!WARNING]
+> This section contains the challenge flag.
+
+**Flag:**
+
+```text
+THM{WEBSITE_HACKED001}
+```
+
+---
+
+## Attack Methodology
+
+The following workflow summarizes the steps performed during the challenge:
+
+```text
+Target Website
+      |
+      v
+Web Reconnaissance
+      |
+      v
+Gobuster Enumeration
+      |
+      v
+Hidden Admin Panel Discovery
+      |
+      v
+Configuration File Enumeration
+      |
+      v
+Exposed config.env File
+      |
+      v
+Credential Disclosure
+      |
+      v
+Successful Authentication
+      |
+      v
+Administration Dashboard
+      |
+      v
+Flag Retrieved
+```
+
+---
+
+## Vulnerability Analysis
+
+The main vulnerability identified during this challenge is the exposure of sensitive configuration information.
+
+### Security Misconfiguration
+
+The web server allowed public access to a configuration file containing administrative credentials.
+
+This misconfiguration allowed an unauthorized visitor to retrieve sensitive information without initially needing to authenticate.
+
+### Sensitive Information Disclosure
+
+The exposed configuration file contained credentials that could be used to access the administration panel.
+
+### Security Through Obscurity
+
+The administration panel was hidden from normal website navigation but remained discoverable through directory enumeration.
+
+Hiding an administration panel does not provide adequate security. Proper authentication and authorization mechanisms are required.
+
+### Potential Impact
+
+In a real-world scenario, similar vulnerabilities could potentially lead to:
+
+- Unauthorized administrative access.
+- Account compromise.
+- Modification of website content.
+- Exposure of confidential information.
+- Data theft.
+- Further compromise of application infrastructure, depending on the privileges obtained.
+
+---
+
+## Security Recommendations
+
+| Security Weakness | Recommended Countermeasure |
+|---|---|
+| Exposed configuration files | Store sensitive files outside the public web root |
+| Publicly accessible environment files | Configure web server access restrictions |
+| Credentials stored in configuration files | Use secure secret management solutions |
+| Compromised administrative credentials | Immediately rotate exposed credentials |
+| Hidden administration panels | Implement strong authentication and authorization |
+| Automated directory enumeration | Implement appropriate monitoring and rate limiting |
+| Administrative account compromise | Enable multi-factor authentication |
+| Security misconfiguration | Perform regular security assessments |
+| Suspicious HTTP requests | Monitor web server access logs |
+
+---
+
+## Tools Used
+
+| Tool | Purpose |
+|---|---|
+| Gobuster | Automated web content discovery |
+| Wordlist | Dictionary-based directory and file enumeration |
+| Web Browser | Manual investigation of discovered resources |
+| Terminal | Executing enumeration commands |
+| HTTP Status Codes | Analyzing web server responses |
+
+---
+
+## Key Takeaways
+
+- Hidden directories are not necessarily secure directories.
+- Directory brute-forcing is an important web reconnaissance technique.
+- Gobuster automates the discovery of hidden web resources.
+- Dictionary attacks rely on predefined wordlists.
+- HTTP status codes provide useful information during web enumeration.
+- Publicly exposed configuration files can lead to credential compromise.
+- Strong passwords cannot protect accounts if the passwords themselves are exposed.
+- Security through obscurity should never replace proper access controls.
+- Secure configuration and secret management are essential for web application security.
+
+---
+
+## Conclusion
+
+This challenge demonstrates how a simple web server misconfiguration can lead to unauthorized administrative access.
+
+By performing directory enumeration with Gobuster, we discovered a hidden administration panel and an exposed configuration file containing sensitive credentials.
+
+Using the disclosed credentials, we successfully accessed the administration dashboard and retrieved the challenge flag.
+
+The most important lesson is that web application security requires more than hiding sensitive resources. Developers and administrators must implement proper access controls, secure configuration management, credential protection, and continuous security monitoring.
+
+This challenge provides a practical introduction to web reconnaissance and demonstrates why content discovery is an important phase of web application penetration testing.
+
+---
+
+**Platform:** TryHackMe
+
+**Event:** Advent of Cyber 2026
+
+**Day:** 08
+
+**Challenge:** Behind Every Door
+
+**Category:** Web Application Security
+
+**Tools:** Gobuster, Wordlists, Web Browser
+
+**Techniques:** Directory Brute-Forcing, Web Enumeration, Configuration File Analysis, Credential Discovery
+
+**Status:** Completed
+
+
+
+
