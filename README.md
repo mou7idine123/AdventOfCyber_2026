@@ -996,3 +996,428 @@ The most important lesson is that artificial intelligence is a powerful cybersec
 **Techniques:** Next-Token Prediction, AI-Assisted Phishing Analysis, Security Research
 
 **Status:** Completed
+
+# Day 7 — Home (Page) Alone
+
+![Platform](https://img.shields.io/badge/Platform-TryHackMe-red)
+![Category](https://img.shields.io/badge/Category-Web%20Fundamentals-blue)
+![Day](https://img.shields.io/badge/Day-07-green)
+
+## Challenge Overview
+
+This challenge introduces the fundamentals of web technologies and explains how the World Wide Web operates behind the scenes.
+
+Following the AI-assisted phishing investigation from Day 6, McSkidy decides to investigate the suspicious URL embedded in the phishing email.
+
+By examining the website's structure, DNS resolution, HTTP requests, and server responses, we gain a better understanding of how websites work and how these technologies can be used during a cybersecurity investigation.
+
+## Learning Objectives
+
+- Understand the three fundamental building blocks of web pages: HTML, CSS, and JavaScript.
+- Understand how the World Wide Web operates.
+- Learn how DNS resolution works.
+- Understand HTTP requests and responses.
+- Identify important HTTP headers and status codes.
+- Investigate a suspicious URL within the challenge environment.
+
+---
+
+## Task 2 — The Building Blocks of a Web Page
+
+Modern websites primarily rely on three technologies: HTML, CSS, and JavaScript. Each technology has a different purpose in web development.
+
+### HTML — HyperText Markup Language
+
+HTML defines the structure and content of a web page.
+
+It uses tags to represent different elements, such as paragraphs, headings, images, hyperlinks, and forms.
+
+Example:
+
+```html
+<h1>Welcome to Wareville</h1>
+<p>Confirm your holiday reservation.</p>
+```
+
+HTML provides the foundation of a web page.
+
+### CSS — Cascading Style Sheets
+
+CSS controls the visual appearance and layout of a web page.
+
+It allows developers to customize:
+
+- Background colors.
+- Text colors.
+- Fonts.
+- Element positioning.
+- Spacing.
+- Responsive layouts.
+- Animations.
+
+Example:
+
+```css
+body {
+    background-color: #fdf6e3;
+    color: black;
+}
+```
+
+### JavaScript
+
+JavaScript adds dynamic behavior and interactivity to web pages.
+
+It can be used for:
+
+- Handling user interactions.
+- Validating forms.
+- Creating animations.
+- Updating page content dynamically.
+- Communicating with web servers.
+- Processing user input.
+
+Example:
+
+```javascript
+function welcome() {
+    alert("Welcome to Wareville!");
+}
+```
+
+### Comparison
+
+| Technology | Purpose |
+|---|---|
+| HTML | Defines the structure and content |
+| CSS | Controls the appearance and layout |
+| JavaScript | Provides interactivity and dynamic behavior |
+
+---
+
+### Question 1
+
+**What language defines the structure of web pages and uses tags like `<p>`?**
+
+**Answer:** `HTML`
+
+HTML uses markup tags to organize and structure the content displayed by a web browser.
+
+---
+
+### Question 2
+
+**In the demo site (View Site → The Code — What the developer sees), what is the hex value of the page's background (e.g., #AB2CD5)?**
+
+By examining the CSS code of the demonstration website, we identify the background color.
+
+```css
+background-color: #fdf6e3;
+```
+
+**Answer:** `#fdf6e3`
+
+A hexadecimal color code represents a color using its red, green, and blue (RGB) components.
+
+---
+
+### Question 3
+
+**What language can be used for web page animation and interactivity?**
+
+**Answer:** `JavaScript`
+
+JavaScript enables interactive and dynamic functionality within web applications.
+
+---
+
+## Task 3 — How the Web Works
+
+### Step 1 — Locating the Website
+
+Before a browser can retrieve a web page, it must determine the IP address associated with the website's domain name.
+
+The suspicious URL investigated in this challenge is:
+
+```text
+https://tbfc-holiday-2026.thm/confirm
+```
+
+### URL Analysis
+
+| Component | Value | Description |
+|---|---|---|
+| Scheme | `https` | HTTP secured using TLS |
+| Domain | `tbfc-holiday-2026.thm` | Identifies the website |
+| Path | `/confirm` | Identifies the requested resource |
+| Default port | `443` | Standard HTTPS port |
+
+### DNS Resolution
+
+DNS stands for **Domain Name System**.
+
+Its primary purpose is to resolve human-readable domain names into IP addresses that network devices use to communicate.
+
+During the investigation, the suspicious domain resolves to the following IP address:
+
+```text
+tbfc-holiday-2026.thm → 10.10.87.42
+```
+
+Without DNS, users would often need to remember IP addresses instead of domain names.
+
+---
+
+### Step 2 — Establishing a Connection
+
+After resolving the domain name, the browser establishes a network connection with the destination server.
+
+Since the suspicious URL uses HTTPS, the browser also establishes a secure connection using TLS.
+
+HTTPS provides:
+
+- Encryption of transmitted data.
+- Data integrity.
+- Server authentication through digital certificates.
+
+However, HTTPS does not guarantee that a website is trustworthy. Malicious websites can also use HTTPS certificates.
+
+---
+
+### Step 3 — Sending an HTTP Request
+
+HTTP stands for **Hypertext Transfer Protocol**.
+
+It defines how clients and servers exchange requests and responses over the web.
+
+Once the connection is established, the browser sends an HTTP request asking the server to provide the requested resource.
+
+The requested resource in this challenge is:
+
+```text
+/confirm
+```
+
+An illustrative HTTP request could look like this:
+
+```http
+GET /confirm HTTP/1.1
+Host: tbfc-holiday-2026.thm
+User-Agent: Mozilla/5.0
+```
+
+### HTTP Request Components
+
+| Component | Description |
+|---|---|
+| GET | HTTP method used to retrieve a resource |
+| /confirm | Requested resource |
+| HTTP/1.1 | HTTP protocol version in this example |
+| Host | Identifies the requested website |
+| User-Agent | Provides information about the client |
+
+---
+
+### Step 4 — Receiving an HTTP Response
+
+After processing the request, the web server sends an HTTP response containing a status code, response headers, and potentially a response body.
+
+An illustrative successful response is:
+
+```http
+HTTP/1.1 200 OK
+Content-Type: text/html
+```
+
+The response body may contain HTML, which can reference additional resources such as CSS stylesheets, JavaScript files, and images.
+
+The browser processes these resources and renders the web page for the user.
+
+---
+
+## Web Communication Workflow
+
+```text
+User opens a URL
+        |
+        v
+   DNS Resolution
+        |
+        v
+   IP Address Found
+        |
+        v
+  Connection to Server
+        |
+        v
+   TLS Negotiation
+        |
+        v
+    HTTP Request
+        |
+        v
+    HTTP Response
+        |
+        v
+ HTML, CSS, JavaScript
+        |
+        v
+   Web Page Rendering
+```
+
+---
+
+### Question 1
+
+**What is the IP address of the malicious `tbfc-holiday-2026.thm` domain?**
+
+**Answer:**
+
+```text
+10.10.87.42
+```
+
+DNS resolution reveals the IP address associated with the suspicious domain within the challenge environment.
+
+---
+
+### Question 2
+
+**What User-Agent header did the browser provide?**
+
+**Answer:**
+
+```text
+Mozilla/5.0
+```
+
+The User-Agent is an HTTP request header that provides information about the client accessing a web resource.
+
+Depending on the browser, the complete User-Agent string may contain information about the browser version, operating system, and rendering engine.
+
+However, User-Agent values can be modified and should not be considered reliable proof of a client's identity.
+
+---
+
+### Question 3
+
+**And what status code did the web server return?**
+
+**Answer:**
+
+```text
+200
+```
+
+The HTTP status code `200 OK` indicates that the server successfully processed the request.
+
+A successful HTTP response does not necessarily mean that the requested website is safe or legitimate.
+
+---
+
+## Common HTTP Status Codes
+
+| Status Code | Meaning |
+|---|---|
+| 200 | OK |
+| 301 | Moved Permanently |
+| 302 | Found / Temporary Redirect |
+| 400 | Bad Request |
+| 401 | Unauthorized |
+| 403 | Forbidden |
+| 404 | Not Found |
+| 429 | Too Many Requests |
+| 500 | Internal Server Error |
+| 503 | Service Unavailable |
+
+### HTTP Status Code Categories
+
+| Range | Category |
+|---|---|
+| 1xx | Informational responses |
+| 2xx | Successful responses |
+| 3xx | Redirection messages |
+| 4xx | Client errors |
+| 5xx | Server errors |
+
+---
+
+## Cybersecurity Relevance
+
+Understanding how websites operate is essential for web application security, penetration testing, digital forensics, and incident response.
+
+| Technology | Cybersecurity Application |
+|---|---|
+| HTML | Source code analysis and information disclosure |
+| CSS | Identifying deceptive visual elements |
+| JavaScript | Client-side security analysis |
+| DNS | Domain investigation and threat intelligence |
+| HTTP | Web traffic analysis |
+| HTTP Headers | Client and server information gathering |
+| HTTPS | Encrypted communication |
+| Status Codes | Understanding server behavior |
+| URL Analysis | Detecting phishing and suspicious websites |
+
+---
+
+## Tools Used
+
+| Tool | Purpose |
+|---|---|
+| Web Browser | Accessing and investigating the website |
+| Challenge Demo Environment | Examining HTML, CSS, and JavaScript |
+| DNS Resolution | Identifying the destination IP address |
+| HTTP Analysis | Examining requests, headers, and responses |
+
+---
+
+## Security Recommendations
+
+- Carefully inspect suspicious URLs before visiting them.
+- Verify the legitimacy of domain names.
+- Do not assume that HTTPS guarantees a trustworthy website.
+- Avoid submitting sensitive information to unknown websites.
+- Analyze suspicious HTTP requests and responses in a controlled environment.
+- Understand the differences between client-side and server-side technologies.
+- Use authorized laboratory environments when investigating malicious websites.
+
+---
+
+## Key Takeaways
+
+- HTML defines the structure of a web page.
+- CSS controls its visual appearance.
+- JavaScript provides dynamic behavior and interactivity.
+- DNS resolves domain names into IP addresses.
+- HTTP defines communication between web clients and servers.
+- HTTPS protects data in transit using TLS.
+- HTTP headers provide additional information about requests and responses.
+- A `200 OK` response indicates a successful request, not a trustworthy website.
+- Understanding web fundamentals is essential for web application security.
+
+---
+
+## Conclusion
+
+This challenge demonstrates how fundamental web technologies work together to deliver web content to users.
+
+By examining the suspicious URL, identifying its IP address, inspecting the User-Agent header, and analyzing the server's response, we gained practical knowledge of web communication and website investigation.
+
+These concepts provide an essential foundation for more advanced cybersecurity topics, including web application penetration testing, vulnerability analysis, network traffic inspection, and phishing investigations.
+
+---
+
+**Platform:** TryHackMe
+
+**Event:** Advent of Cyber 2026
+
+**Day:** 07
+
+**Challenge:** Home (Page) Alone
+
+**Category:** Web Fundamentals and Cybersecurity
+
+**Techniques:** HTML, CSS, JavaScript, DNS Resolution, HTTP Analysis, URL Investigation
+
+**Status:** Completed
+
