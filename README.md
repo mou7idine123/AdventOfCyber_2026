@@ -698,3 +698,301 @@ The main lesson is that information security is not limited to protecting system
 **Category:** OSINT — Open Source Intelligence
 
 **Techniques:** Website Reconnaissance, Metadata Analysis, Username Correlation
+
+
+# Day 6 — hLLM Alone
+
+![Platform](https://img.shields.io/badge/Platform-TryHackMe-red)
+![Category](https://img.shields.io/badge/Category-AI%20Security-blue)
+![Day](https://img.shields.io/badge/Day-06-green)
+
+## Challenge Overview
+
+This challenge introduces Large Language Models (LLMs), explains how they generate text, and explores their applications in cybersecurity.
+
+McSkidy suspects that the highly personalized phishing emails received by the residents of Wareville were generated using artificial intelligence. The volume and level of personalization suggest that attackers may have used an LLM to automate the process.
+
+Throughout this challenge, we explore how LLMs work, their limitations, and how cybersecurity professionals can leverage them for phishing email analysis and security research.
+
+## Learning Objectives
+
+- Understand how Large Language Models generate text.
+- Understand next-token prediction.
+- Define the concept of AI hallucination.
+- Understand the applications of LLMs in cybersecurity.
+- Use an AI agent to analyze phishing emails.
+- Conduct security research using an AI-powered assistant.
+- Understand the importance of verifying AI-generated information.
+
+---
+
+## Task 2 — Understanding Large Language Models
+
+### What is an LLM?
+
+A Large Language Model (LLM) is an artificial intelligence model trained on large amounts of data to understand and generate human language.
+
+LLMs can perform various tasks, including:
+
+- Generating and summarizing text.
+- Writing and explaining code.
+- Answering questions.
+- Analyzing security incidents.
+- Assisting with cybersecurity research.
+- Identifying suspicious patterns in emails.
+
+However, these capabilities can also be misused by attackers to automate social engineering campaigns and generate convincing phishing emails.
+
+### How Do LLMs Generate Text?
+
+LLMs generate text through a process called **next-token prediction**.
+
+A token is a unit of text that can represent a word, part of a word, a punctuation mark, or another textual element.
+
+The model analyzes the available context and predicts a probability distribution over possible next tokens. A token is then selected, added to the context, and the process repeats until the response is complete.
+
+```text
+Input Prompt
+     |
+     v
+Tokenization
+     |
+     v
+Context Processing
+     |
+     v
+Next-Token Prediction
+     |
+     v
+Token Selection
+     |
+     v
+Generated Response
+```
+
+---
+
+### Question 1
+
+**What does an LLM predict at each step to generate its output?**
+
+**Answer:** Next token
+
+An LLM generates text incrementally by predicting the next token based on the preceding context.
+
+<img width="1568" height="125" alt="Next-token prediction" src="https://github.com/user-attachments/assets/0442ca8e-8bb6-4687-ba3b-8aa9f87309bd" />
+
+---
+
+### Question 2
+
+**What do we call it when an LLM produces something that sounds correct but is actually wrong?**
+
+**Answer:** Hallucination
+
+An AI hallucination occurs when an artificial intelligence model generates inaccurate, misleading, or fabricated information that may appear convincing.
+
+In cybersecurity, hallucinations can be particularly dangerous because an LLM may provide:
+
+- Incorrect vulnerability information.
+- Nonexistent CVE identifiers.
+- Incorrect security configurations.
+- Fabricated references.
+- Inaccurate remediation recommendations.
+
+Therefore, AI-generated security information should always be verified against reliable sources.
+
+<img width="1568" height="125" alt="AI hallucination" src="https://github.com/user-attachments/assets/f4c8bcbe-fdb9-45ee-b50a-8bf010557b84" />
+
+---
+
+### Question 3
+
+**Ask ELF: "How does next-token prediction work?" ELF ends its explanation with a specific phrase. What is it?**
+
+To complete this question, we interact with ELF, the AI assistant provided within the challenge environment.
+
+We submit the following prompt:
+
+```text
+How does next-token prediction work?
+```
+
+After receiving the response, we identify the specific phrase at the end of ELF's explanation.
+
+<img width="1568" height="125" alt="ELF next-token prediction explanation and answer" src="https://github.com/user-attachments/assets/0607cf20-b820-4762-80e0-f0e004f48ff7" />
+
+---
+
+## Task 3 — LLMs in Cybersecurity
+
+### Using AI for Phishing Email Analysis
+
+In this task, we use an AI agent called AIDE to analyze a suspicious email and identify indicators of phishing.
+
+LLMs can assist security analysts by examining email content and identifying suspicious elements such as:
+
+- Malicious or suspicious URLs.
+- Sender impersonation.
+- Lookalike domains.
+- Social engineering techniques.
+- Urgent or unusual requests.
+- Attempts to collect sensitive information.
+
+Instead of manually examining every element of the email, an AI-powered assistant can help identify potential threats and explain why certain elements are suspicious.
+
+However, its findings must still be validated by a security analyst.
+
+<img width="1392" height="772" alt="Phishing email analysis using AIDE" src="https://github.com/user-attachments/assets/5ab585ad-5b76-4b8b-9d71-1fc35f6e189b" />
+
+---
+
+### Question 1
+
+**Follow the steps in the LLM for Email Analysis section. What suspicious URL did AIDE highlight in the email?**
+
+#### Investigation
+
+We provide the suspicious email to AIDE and ask it to analyze its content for potential phishing indicators.
+
+AIDE examines the email and highlights a suspicious URL that could potentially redirect recipients to a malicious website.
+
+The suspicious URL identified during the investigation is shown in the following screenshot.
+
+<img width="1290" height="163" alt="Suspicious URL identified by AIDE" src="https://github.com/user-attachments/assets/feea3b6f-ce31-4289-b89e-4620e1c33522" />
+
+---
+
+### Question 2
+
+**The AIDE confirmed the sender email is suspicious. What attack has been used to make the sender look trusted?**
+
+The attacker attempts to impersonate a trusted sender to convince the recipient that the email originates from a legitimate source.
+
+This technique exploits the recipient's trust and increases the likelihood of a successful phishing attack.
+
+Email spoofing, display-name impersonation, and lookalike domains are common techniques used to achieve this objective.
+
+<img width="1289" height="147" alt="Sender impersonation technique identified by AIDE" src="https://github.com/user-attachments/assets/c5bd3e58-7fbb-47f4-8bf9-b42f7c6859ac" />
+
+---
+
+### Question 3 — AI-Assisted Security Research
+
+**Follow the steps in the LLM for Security Research section and dig deeper. What flag did you get after learning how to secure the lighthouse sensor?**
+
+In this section, we use the AI assistant to conduct security research and investigate how to secure the lighthouse sensor.
+
+This exercise demonstrates how LLMs can assist cybersecurity professionals in understanding security issues and identifying potential remediation measures.
+
+AI-assisted security research can help with:
+
+- Understanding vulnerabilities.
+- Explaining security configurations.
+- Identifying potential security weaknesses.
+- Researching mitigation techniques.
+- Understanding technical documentation.
+- Developing security recommendations.
+
+After completing the investigation and learning how to secure the lighthouse sensor, we obtain the flag.
+
+### Flag
+
+> [!WARNING]
+> This section contains the challenge flag.
+
+```text
+THM{lighthouse_secured!}
+```
+
+---
+
+## LLMs in Offensive and Defensive Security
+
+LLMs are dual-use technologies, meaning that they can be used for both malicious and defensive purposes.
+
+| Offensive Applications | Defensive Applications |
+|---|---|
+| Automated phishing campaigns | Phishing email detection |
+| Social engineering content generation | Security awareness training |
+| Automated reconnaissance assistance | Threat intelligence analysis |
+| Malicious content generation | Security incident investigation |
+| Personalized scam messages | Security research |
+| Fraudulent impersonation | Vulnerability remediation assistance |
+
+---
+
+## Limitations of Large Language Models
+
+Although LLMs are powerful tools, they have several limitations that cybersecurity professionals must consider.
+
+| Limitation | Description |
+|---|---|
+| Hallucinations | Models may generate convincing but incorrect information |
+| Outdated information | Models may lack access to recent security developments |
+| Prompt injection | Untrusted instructions can manipulate an AI system's behavior |
+| Privacy risks | Sensitive information may be exposed when submitted to an AI service |
+| Inconsistent responses | Similar prompts may produce different results |
+| Overreliance | Analysts may incorrectly trust AI-generated conclusions |
+
+LLMs should assist cybersecurity professionals rather than replace human expertise and critical thinking.
+
+---
+
+## Security Recommendations
+
+- Verify AI-generated information against trusted sources.
+- Avoid submitting passwords, API keys, or confidential information to unauthorized AI services.
+- Treat suspicious email content as untrusted data.
+- Validate identified vulnerabilities using official documentation.
+- Maintain human oversight when using AI-powered security tools.
+- Be aware of AI-generated phishing campaigns.
+- Never assume that a convincing AI-generated response is necessarily accurate.
+
+---
+
+## Tools Used
+
+| Tool | Purpose |
+|---|---|
+| ELF | Understanding LLM concepts and next-token prediction |
+| AIDE | AI-assisted phishing email analysis and security research |
+| Web Browser | Interacting with the challenge environment |
+
+---
+
+## Key Takeaways
+
+- LLMs generate text through next-token prediction.
+- AI hallucinations can produce convincing but inaccurate information.
+- Attackers can leverage LLMs to automate personalized phishing campaigns.
+- AI-powered assistants can help security analysts identify phishing indicators.
+- LLMs can accelerate security research and vulnerability analysis.
+- AI-generated security recommendations must be independently verified.
+- Human expertise remains essential when using artificial intelligence in cybersecurity.
+
+---
+
+## Conclusion
+
+This challenge demonstrates the growing importance of artificial intelligence in cybersecurity.
+
+While attackers can leverage LLMs to automate social engineering campaigns and generate highly convincing phishing emails, defenders can also use these technologies to detect threats, analyze suspicious content, and conduct security research.
+
+The most important lesson is that artificial intelligence is a powerful cybersecurity assistant, but it is not an infallible source of information. Combining AI capabilities with human expertise, critical thinking, and independent verification is essential for effective and responsible cybersecurity operations.
+
+---
+
+**Platform:** TryHackMe
+
+**Event:** Advent of Cyber 2026
+
+**Day:** 06
+
+**Challenge:** hLLM Alone
+
+**Category:** Artificial Intelligence and Cybersecurity
+
+**Techniques:** Next-Token Prediction, AI-Assisted Phishing Analysis, Security Research
+
+**Status:** Completed
