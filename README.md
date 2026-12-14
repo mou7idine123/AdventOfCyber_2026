@@ -1839,5 +1839,429 @@ This challenge provides a practical introduction to web reconnaissance and demon
 **Status:** Completed
 
 
+# Day 9 — Next Door Neighbour
 
+![Platform](https://img.shields.io/badge/Platform-TryHackMe-red)
+![Category](https://img.shields.io/badge/Category-Web%20Application%20Security-blue)
+![Vulnerability](https://img.shields.io/badge/Vulnerability-IDOR-orange)
+![Day](https://img.shields.io/badge/Day-09-green)
 
+## Challenge Overview
+
+This challenge introduces Insecure Direct Object Reference (IDOR), a web application vulnerability that occurs when an application fails to properly verify whether a user is authorized to access a specific resource.
+
+McSkidy suspects that the GET Bandits may have compromised The Wareville Gazette's subscriber portal, which contains sensitive information about thousands of residents, including names, addresses, and payment details.
+
+Our objective is to investigate the subscriber portal, identify an IDOR vulnerability, access another user's information within the authorized laboratory environment, and understand how developers can prevent this vulnerability.
+
+## Learning Objectives
+
+- Understand what IDOR is and why it occurs.
+- Identify object references in URL parameters.
+- Understand the difference between authentication and authorization.
+- Demonstrate an IDOR vulnerability within a controlled environment.
+- Understand why Base64 encoding does not prevent IDOR.
+- Understand the limitations of random identifiers.
+- Learn how to implement proper server-side authorization.
+
+---
+
+## Task 2 — Understanding IDOR
+
+### What is IDOR?
+
+IDOR stands for **Insecure Direct Object Reference**.
+
+It is a type of broken access control vulnerability that occurs when an application exposes a direct reference to an internal resource and fails to verify whether the requesting user is authorized to access it.
+
+These references may include:
+
+- User identifiers.
+- Account numbers.
+- Invoice identifiers.
+- Document identifiers.
+- Order numbers.
+- File names.
+
+For example, a web application might use the following URL to retrieve a user's profile:
+
+```text
+/account.php?user_id=54
+```
+
+The `user_id` parameter tells the application which account information to retrieve.
+
+The vulnerability occurs when the server trusts this parameter without checking whether the authenticated user has permission to access the requested account.
+
+### Authentication vs. Authorization
+
+Understanding the difference between authentication and authorization is essential when studying IDOR.
+
+| Concept | Description |
+|---|---|
+| Authentication | Verifies who the user is |
+| Authorization | Determines which resources the user is permitted to access |
+
+A user can be successfully authenticated while still being unauthorized to access another user's private information.
+
+IDOR occurs because of missing or insufficient authorization checks.
+
+---
+
+## Practical Investigation
+
+### Step 1 — Log Into the Subscriber Portal
+
+First, we log into our personal account on The Wareville Gazette's subscriber portal.
+
+<img width="1853" height="924" alt="Authenticated personal subscriber account" src="https://github.com/user-attachments/assets/b9e3df36-be13-4897-b8bd-08bb2a1d0948" />
+
+After successfully authenticating, we examine the URL displayed in the browser's address bar.
+
+```text
+http://10.128.185.6/account.php?user_id=54
+```
+
+We immediately notice an interesting parameter:
+
+```text
+user_id=54
+```
+
+This parameter appears to determine which subscriber account is displayed.
+
+### URL Analysis
+
+| Component | Value |
+|---|---|
+| Protocol | HTTP |
+| Target IP address | `10.128.185.6` |
+| Endpoint | `/account.php` |
+| Parameter | `user_id` |
+| Parameter value | `54` |
+
+The presence of a user identifier in a URL is not inherently a vulnerability. The security issue depends on whether the server properly validates access permissions.
+
+---
+
+### Step 2 — Modify the User Identifier
+
+To test whether the application performs proper authorization checks, we modify the `user_id` parameter within the authorized challenge environment.
+
+Original URL:
+
+```text
+http://10.128.185.6/account.php?user_id=54
+```
+
+Modified URL:
+
+```text
+http://10.128.185.6/account.php?user_id=1
+```
+
+<img width="1853" height="924" alt="Accessing another subscriber's account information through IDOR" src="https://github.com/user-attachments/assets/c8f28402-842c-42e2-b3e6-d6aa2a9e0dce" />
+
+After modifying the parameter, the application displays another user's account information without verifying whether our authenticated session has permission to access it.
+
+This confirms the presence of an IDOR vulnerability.
+
+It is important to note that we have not authenticated as the other user. Instead, we remain authenticated under our original session while gaining unauthorized access to another user's data.
+
+This is an example of **horizontal privilege escalation**.
+
+---
+
+### Step 3 — Retrieve the Flag
+
+By examining the account information exposed through the IDOR vulnerability, we discover the flag stored in the head of security's account notes.
+
+---
+
+## Challenge Questions
+
+### Question 1
+
+**What is the name of the parameter in the address bar that decides which account is displayed?**
+
+**Answer:**
+
+```text
+user_id
+```
+
+### Question 2
+
+**What flag is stored in the head of security's account notes?**
+
+> [!WARNING]
+> This section contains the challenge flag.
+
+**Flag:**
+
+```text
+THM{n3v3r_ch3ck3d_th3_t1ck3t}
+```
+
+---
+
+## Why Does the Vulnerability Exist?
+
+The application accepts an account identifier supplied by the client and retrieves the corresponding account without performing sufficient authorization checks.
+
+The vulnerable application behaves conceptually as follows:
+
+```text
+User requests an account
+          |
+          v
+Server reads user_id
+          |
+          v
+Server retrieves account
+          |
+          v
+Account information returned
+```
+
+The missing step is the verification of the authenticated user's permissions.
+
+A secure application should behave as follows:
+
+```text
+User requests an account
+          |
+          v
+Server identifies authenticated user
+          |
+          v
+Server reads requested account ID
+          |
+          v
+Server verifies access permissions
+          |
+     +----+----+
+     |         |
+  Allowed    Denied
+     |         |
+     v         v
+ Return data  Reject request
+```
+
+---
+
+## Why Hiding the Identifier Does Not Fix IDOR
+
+Developers sometimes attempt to prevent IDOR by making object identifiers more difficult to discover or understand.
+
+Although these techniques may make enumeration more difficult, they do not address the underlying authorization vulnerability.
+
+### 1. Base64 Encoding
+
+Instead of exposing a numeric identifier directly:
+
+```text
+user_id=54
+```
+
+A developer might encode it using Base64:
+
+```text
+user_id=NTQ=
+```
+
+However, Base64 is an encoding mechanism, not encryption.
+
+It can be reversed without a password or secret key.
+
+For example, using the Linux terminal:
+
+```bash
+echo 'NTQ=' | base64 -d
+```
+
+Output:
+
+```text
+54
+```
+
+The identifier becomes readable again, demonstrating that encoding does not provide access control.
+
+### Encoding vs. Encryption vs. Hashing
+
+| Technique | Purpose | Reversible |
+|---|---|---|
+| Encoding | Changes data representation | Yes |
+| Encryption | Protects data confidentiality | Yes, with the appropriate key |
+| Hashing | Produces a fixed-length digest | Not designed to be reversible |
+
+None of these mechanisms replaces proper authorization checks.
+
+---
+
+### 2. Random Identifiers and UUIDs
+
+Another approach is to replace sequential numeric identifiers with randomly generated identifiers, such as UUIDs.
+
+Example:
+
+```text
+/account.php?user_id=550e8400-e29b-41d4-a716-446655440000
+```
+
+Random identifiers make resources more difficult to guess and enumerate.
+
+However, an identifier could still become exposed through:
+
+- Shared links.
+- Forwarded emails.
+- Application responses.
+- Publicly accessible documents.
+- Accidental information disclosure.
+
+If the application does not verify access permissions, possessing a valid identifier may still allow unauthorized access.
+
+Random identifiers provide an additional layer of protection, but they are not a complete solution.
+
+---
+
+### 3. Client-Side Authorization
+
+Some developers attempt to enforce access restrictions using JavaScript or by hiding sensitive elements from the user interface.
+
+However, users can modify client-side behavior and send requests directly to the server.
+
+Client-side controls should never be trusted as the primary mechanism for enforcing authorization.
+
+All sensitive authorization decisions must be performed on the server.
+
+---
+
+## Vulnerability Analysis
+
+| Property | Description |
+|---|---|
+| Vulnerability | Insecure Direct Object Reference (IDOR) |
+| Vulnerability Category | Broken Access Control |
+| Affected Endpoint | `/account.php` |
+| Vulnerable Parameter | `user_id` |
+| Root Cause | Missing server-side authorization checks |
+| Authentication Required | Yes, in this challenge |
+| Privilege Escalation | Horizontal |
+| Primary Impact | Unauthorized access to private account information |
+| Related API Vulnerability | Broken Object Level Authorization (BOLA) |
+
+### Horizontal vs. Vertical Privilege Escalation
+
+| Type | Description |
+|---|---|
+| Horizontal Privilege Escalation | Accessing another user's resources at a comparable privilege level |
+| Vertical Privilege Escalation | Gaining access to functionality or resources reserved for higher-privileged users |
+
+In this challenge, the application allows access to another subscriber's private account information, demonstrating horizontal privilege escalation.
+
+---
+
+## Potential Impact
+
+In a real-world application, an IDOR vulnerability could potentially lead to:
+
+- Exposure of personally identifiable information (PII).
+- Unauthorized access to customer records.
+- Disclosure of payment information.
+- Exposure of confidential documents.
+- Unauthorized modification of user information.
+- Account compromise, depending on the available functionality.
+- Privacy violations.
+- Financial and reputational damage.
+
+The severity of an IDOR vulnerability depends on the sensitivity of the affected resources and the operations permitted by the vulnerable endpoint.
+
+---
+
+## Security Recommendations
+
+The fundamental solution to IDOR is implementing proper server-side authorization checks for every request involving a protected resource.
+
+| Security Weakness | Recommended Countermeasure |
+|---|---|
+| Missing authorization checks | Verify user permissions on every request |
+| Predictable identifiers | Use random identifiers as defense in depth |
+| Client-side access restrictions | Enforce access control on the server |
+| Trusting user-supplied identifiers | Validate access to the requested object |
+| Excessive user permissions | Apply the principle of least privilege |
+| Unauthorized resource access | Return an appropriate error response |
+| Missing security monitoring | Log and monitor unauthorized access attempts |
+| Inconsistent access controls | Implement centralized authorization mechanisms |
+| Undetected IDOR vulnerabilities | Perform regular authorization security testing |
+
+### Principle of Least Privilege
+
+Users should only be granted access to the resources and functionality necessary to perform their authorized activities.
+
+### Deny by Default
+
+Applications should deny access unless the requesting user has explicitly been granted the required permissions.
+
+### Server-Side Authorization
+
+Every request involving a protected resource must be checked against the authenticated user's permissions before any sensitive information is returned or modified.
+
+---
+
+## Tools Used
+
+| Tool | Purpose |
+|---|---|
+| Web Browser | Accessing and investigating the subscriber portal |
+| Browser Address Bar | Inspecting and modifying URL parameters |
+| Linux Terminal | Demonstrating Base64 decoding |
+| Base64 | Understanding the limitations of identifier encoding |
+| CyberChef | Alternative tool for encoding and decoding data |
+
+---
+
+## Key Takeaways
+
+- IDOR stands for Insecure Direct Object Reference.
+- IDOR is a type of broken access control vulnerability.
+- Authentication does not guarantee authorization.
+- URL parameters and object identifiers should never be blindly trusted.
+- Unauthorized access to another user's data can occur without stealing credentials.
+- Base64 encoding is not encryption and does not prevent IDOR.
+- Random identifiers make enumeration harder but do not replace authorization.
+- Client-side security controls cannot replace server-side access checks.
+- Proper server-side authorization is the fundamental solution to IDOR.
+
+---
+
+## Conclusion
+
+This challenge demonstrates how a simple missing authorization check can expose sensitive user information.
+
+By inspecting the subscriber portal's URL and modifying the `user_id` parameter, we successfully demonstrated an IDOR vulnerability within the TryHackMe laboratory environment and retrieved the challenge flag.
+
+The most important lesson is that securing an application is not simply about hiding identifiers, encrypting communications, or implementing authentication.
+
+An application must verify that every authenticated user has permission to access the specific resource they request.
+
+Proper authorization, secure application design, and the principle of least privilege are essential to preventing IDOR and other broken access control vulnerabilities.
+
+---
+
+**Platform:** TryHackMe
+
+**Event:** Advent of Cyber 2026
+
+**Day:** 09
+
+**Challenge:** Next Door Neighbour
+
+**Category:** Web Application Security
+
+**Vulnerability:** Insecure Direct Object Reference (IDOR)
+
+**Techniques:** URL Parameter Analysis, Authorization Testing, Horizontal Privilege Escalation
+
+**Status:** Completed
